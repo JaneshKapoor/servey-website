@@ -1,101 +1,44 @@
-import { NextRequest, NextResponse } from "next/server";
-import { rateLimit } from "@/lib/rate-limit";
-import { saveSignup } from "@/lib/waitlist-providers";
-import { sendWaitlistConfirmation } from "@/lib/email";
-import { countryCodes } from "@/lib/countries";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
+/**
+ * The waitlist is closed.
+ *
+ * Servey shipped on 29 October 2026. The sign-up UI came off the site with
+ * the launch copy, but this endpoint stayed live and functional for another
+ * month, which meant two things could still happen:
+ *
+ *   - a new row could be written to the `waitlist` collection for a product
+ *     that no longer has a waiting list, and
+ *   - the confirmation mail would go out saying "We're building it now, and
+ *     you'll be among the first to know the moment it's ready to download",
+ *     which stopped being true the day it shipped.
+ *
+ * Neither is reachable from the site any more, but an endpoint that writes to
+ * the database and sends mail is reachable by anyone who knows the path. So
+ * it is retired here rather than left to be found.
+ *
+ * 410, not 404: the route existed and is deliberately gone. A crawler that
+ * remembers it should drop it, and anyone reading a log can tell this was a
+ * decision rather than a mistake.
+ *
+ * The 23 existing rows are untouched. app/privacy/page.tsx still describes
+ * them and the rights that attach to them - see the note at the top of that
+ * page about the waitlist section applying to anyone who signed up before
+ * launch.
+ */
+const GONE = {
+  ok: false,
+  error: "The Servey waitlist is closed - the app is out.",
+  mac: "https://servey.in/download/Servey.dmg",
+  site: "https://servey.in",
+} as const;
 
-// Reasonably strict single-address email check.
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-function clientIp(req: NextRequest): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0]!.trim();
-  return req.headers.get("x-real-ip") ?? "unknown";
+export async function POST() {
+  return NextResponse.json(GONE, { status: 410 });
 }
 
-export async function POST(req: NextRequest) {
-  const ip = clientIp(req);
-  const limit = rateLimit(`waitlist:${ip}`, { limit: 5, windowMs: 60_000 });
-  if (!limit.ok) {
-    return NextResponse.json(
-      { ok: false, error: "Too many requests. Please try again shortly." },
-      { status: 429, headers: { "Retry-After": String(limit.retryAfter) } },
-    );
-  }
-
-  let body: {
-    name?: unknown;
-    email?: unknown;
-    country?: unknown;
-    source?: unknown;
-    website?: unknown;
-  };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
-  }
-
-  // Honeypot: real users never fill a hidden field. Pretend success for bots.
-  if (typeof body.website === "string" && body.website.trim() !== "") {
-    return NextResponse.json({ ok: true, duplicate: false });
-  }
-
-  const email = String(body.email ?? "").trim().toLowerCase();
-  if (!EMAIL_RE.test(email) || email.length > 254) {
-    return NextResponse.json(
-      { ok: false, error: "Please enter a valid email address." },
-      { status: 422 },
-    );
-  }
-
-  const name = String(body.name ?? "").trim().slice(0, 100);
-  if (name.length < 2) {
-    return NextResponse.json(
-      { ok: false, error: "Please enter your name." },
-      { status: 422 },
-    );
-  }
-
-  const country = String(body.country ?? "").trim().toUpperCase();
-  if (!countryCodes.has(country)) {
-    return NextResponse.json(
-      { ok: false, error: "Please select your country." },
-      { status: 422 },
-    );
-  }
-
-  const source = typeof body.source === "string" ? body.source.slice(0, 60) : "website";
-
-  const result = await saveSignup({
-    name,
-    email,
-    country,
-    source,
-    userAgent: req.headers.get("user-agent")?.slice(0, 300) ?? "unknown",
-    createdAt: new Date().toISOString(),
-  });
-
-  if (!result.ok) {
-    return NextResponse.json(
-      { ok: false, error: "Something went wrong. Please try again." },
-      { status: 502 },
-    );
-  }
-
-  // Only on a genuinely new signup - a duplicate already has this email sitting
-  // in their inbox, and re-sending it reads as a bug.
-  //
-  // Awaited rather than fired and forgotten because serverless functions can be
-  // frozen the moment the response is returned, which would drop the send. It
-  // resolves on every failure path, so the signup is never reported as failed
-  // just because the confirmation did not go out.
-  if (!result.duplicate) {
-    await sendWaitlistConfirmation({ name, email });
-  }
-
-  return NextResponse.json({ ok: true, duplicate: result.duplicate });
+export async function GET() {
+  return NextResponse.json(GONE, { status: 410 });
 }

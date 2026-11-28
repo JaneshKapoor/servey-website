@@ -145,9 +145,10 @@ export default function PrivacyPage() {
 
       <h3>The website</h3>
       <p>
-        If you join the waitlist we store the <strong>email address</strong> you give
-        us, along with your name, country, the time you signed up, and which part of
-        the page you signed up from. If you use the contact form, we receive whatever
+        The waitlist closed when Servey launched and no longer accepts sign-ups. For
+        anyone who joined before then, we hold the <strong>email address</strong> you
+        gave us, along with your name, country, the time you signed up, and which part
+        of the page you signed up from. If you use the contact form, we receive whatever
         you write in it.
       </p>
       <p>
