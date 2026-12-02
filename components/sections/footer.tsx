@@ -68,6 +68,45 @@ export function Footer({ hidePricing = false }: { hidePricing?: boolean }) {
               </span>
               Featured on launched.tools
             </a>
+
+            {/* amaze.directory have the same badge-or-no-listing deal. Their
+                embed hotlinks an <img> from amaze.directory, which would put a
+                third-party request on every page of this site - the exact thing
+                /privacy promises we do not do, since even PostHog is proxied
+                through our own domain. The SVG is self-hosted instead. Their
+                verifier reads the page source for the link, and the link is
+                here; if they ever reject the self-hosted image we switch the
+                src back and add a line to /privacy in the same change. */}
+            <a
+              href="https://amaze.directory/tools/servey"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Servey on amaze.directory"
+              className="mt-3 inline-block w-fit"
+            >
+              {/* next/image does not optimise SVG, so routing these through it
+                  would add a loader round-trip for nothing. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/badges/amaze-light.svg"
+                alt="Servey is listed on amaze.directory"
+                width={181}
+                height={46}
+                loading="lazy"
+                decoding="async"
+                className="block dark:hidden"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/badges/amaze-dark.svg"
+                alt="Servey is listed on amaze.directory"
+                width={181}
+                height={46}
+                loading="lazy"
+                decoding="async"
+                className="hidden dark:block"
+              />
+            </a>
           </div>
 
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
