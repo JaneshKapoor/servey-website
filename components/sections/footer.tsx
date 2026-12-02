@@ -36,6 +36,38 @@ export function Footer({ hidePricing = false }: { hidePricing?: boolean }) {
               </span>
               We&rsquo;re live on Product Hunt
             </a>
+
+            {/* launched.tools require the badge in server-rendered markup before
+                they will publish the listing - a badge injected by JavaScript is
+                invisible to the crawlers they care about. This is their embed
+                rebuilt with our own classes: same href, same text, so either an
+                href check or a text check passes. Reciprocal, like the Product
+                Hunt one above, and deliberately a single link in one shared
+                footer rather than scattered through the body copy. */}
+            <a
+              href="https://launched.tools/tools/servey"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-3 inline-flex items-center gap-2.5 rounded-full border border-border-strong bg-surface px-4 py-2.5 text-sm text-muted transition-colors hover:border-accent/50 hover:text-fg"
+            >
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-[#c6f94e]/15">
+                <svg
+                  viewBox="128 120 264 264"
+                  className="size-3 fill-[#8aa832] dark:fill-[#c6f94e]"
+                  aria-hidden="true"
+                >
+                  <path d="M214 120 L392 120 L392 298 Z" />
+                  <path
+                    d="M156 356 L322 190"
+                    stroke="currentColor"
+                    strokeWidth="78"
+                    fill="none"
+                    className="stroke-[#8aa832] dark:stroke-[#c6f94e]"
+                  />
+                </svg>
+              </span>
+              Featured on launched.tools
+            </a>
           </div>
 
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
